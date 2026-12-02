@@ -77,18 +77,28 @@ table_id = 'monthly'
 #model_id = 'OsloCTM3v1-2'
 #model_id = 'EMAC-DLR'
 #model_id = 'NorESM2-LM-C'
-model_id = 'LMDZ-INCA'
+#model_id = 'LMDZ-INCA'
 #model_id = 'CESM2-v212'
-#model_id = 'EC-Earth3-AerChem'
+model_id = 'EC-Earth3-AerChem'
 #model_id = 'GFDL-ESM4-c1'
 
 
 project_id = 'hyway'
 time_range = '*'
 
-year_period_list = {'LMDZ-INCA':[2027,2029],
-                    'OsloCTM3v1-2':[2022,2023],
-                    'CESM2-v212':[2055,2075]}
+year_period_list_ch3oh = {'LMDZ-INCA':[2027,2029],
+                          'OsloCTM3v1-2':[2022,2023],
+                          'CESM2-v212':[2046,2055],
+                          'EC-Earth3-AerChem':[2024,2029]}
+
+
+
+year_period_list_ch4 = {'LMDZ-INCA':[2027,2029],
+                        'OsloCTM3v1-2':[2038,2039],
+                        'CESM2-v212':[2045,2075],
+                        'EC-Earth3-AerChem':[2024,2029]}
+
+
 
 member_id_list = {'OsloCTM3v1-2':'r2',
                   'EMAC-DLR':'r2',
@@ -104,17 +114,20 @@ member_id = member_id_list[model_id]
 path = '/projects/NS11106K/HYway/modelling_repository/'+model_id+'/' #+experiment_id +'/'
 
 
-
+#For methanol perturnation:
 experiment_id_list = ['ch3ohpert'] #,
-#experiment_id_list = ['h2pert','ch4pert']   
+year_period_list = year_period_list_ch3oh
 
-#Experiment and simulation infor:
 
+#For methane perturbation:
+#experiment_id_list = ['ch4pert']
+#year_period_list = year_period_list_ch4
+
+
+
+
+#Relative to
 experiment_id = 'cntr'
-
-variable_id = 'ch3oh'
-#variable_id = 'h2'
-
 
 
 
@@ -160,9 +173,22 @@ unit_fact = {'ppb':1e9,
              'vmr':1}
 
 
+
+
+
 #variable_id = 'ch3oh'
 
-read_prev = False
+read_prev = True
+
+#Normalize to 10 Tg perturbation. methanol_flux.ipynb: 10/delta_ch4ohpert.loc['emis']                                         
+norm_to_10Tg = {'CESM2-v212' :    0.052314,
+                'EC-Earth3-AerChem': 0.071358,
+		'LMDZ-INCA':      0.99835,
+                'OsloCTM3v1-2':   1.205263}
+
+
+
+
 
 for v,variable_id in enumerate(var_list):
 
@@ -192,14 +218,14 @@ for v,variable_id in enumerate(var_list):
     
     ax = axes[v,1]
     cmap = plt.get_cmap('seismic')
-    plot_zonal(model_data_pert-model_data_cntr, pfull_cntr, cminmax_abs[variable_id])
+    plot_zonal(norm_to_10Tg[model_id]*(model_data_pert-model_data_cntr), pfull_cntr, cminmax_abs[variable_id])
     ax.set_title(experiment_id + ' - CNTR')
     ax.set_title('Absolute diff. ' +variable_id+ ' [' + unit_variable[variable_id] + ']')
 
 
     #Plot relative difference:
     ax = axes[v,2]
-    plot_zonal((model_data_pert-model_data_cntr)/model_data_cntr*100.0, pfull_cntr, cminmax_rel[variable_id])
+    plot_zonal(norm_to_10Tg[model_id]*(model_data_pert-model_data_cntr)/model_data_cntr*100.0, pfull_cntr, cminmax_rel[variable_id])
     ax.set_title('Relative diff. ' +variable_id+ ' [%]')
     
 
