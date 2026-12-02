@@ -1,0 +1,6 @@
+Code,Station name,latitude,longitude,alt (m AMSL)
+CH0010U,Zürich-Kaserne,47.377586,8.530419,409.0
+CH0053R,Beromünster,47.189614,8.175434,797.0
+FI0050R,Hyytiälä,61.85,24.283333,181.0
+FR0026R,La Réunion,-21.079449,55.383006,2160.0
+NO0002R,Birkenes II,58.38853,8.252,219.0
